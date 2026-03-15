@@ -1,11 +1,12 @@
 import { useState } from "react";
 
-function isValidDate(date) {
-  return /^\d{2}\.\d{2}\.\d{2}$/.test(date);
-}
-
 function isValidDistance(distance) {
   return !isNaN(distance) && Number(distance) > 0;
+}
+
+function formatDate(date) {
+  const [year, month, day] = date.split("-");
+  return `${day}.${month}.${year.slice(-2)}`;
 }
 
 function TrainingForm({ onAddTraining }) {
@@ -24,10 +25,7 @@ function TrainingForm({ onAddTraining }) {
     setDistanceError("");
 
     if (!date) {
-      setDateError("Введите дату");
-      isValid = false;
-    } else if (!isValidDate(date)) {
-      setDateError("Формат: ДД.ММ.ГГ");
+      setDateError("Выберите дату");
       isValid = false;
     }
 
@@ -43,7 +41,7 @@ function TrainingForm({ onAddTraining }) {
       return;
     }
 
-    onAddTraining(date, Number(distance));
+    onAddTraining(formatDate(date), Number(distance));
 
     setDate("");
     setDistance("");
@@ -52,11 +50,11 @@ function TrainingForm({ onAddTraining }) {
   return (
     <form className="training-form" onSubmit={handleSubmit}>
       <div className="form-group">
-        <label className="form-label">Дата (ДД.ММ.ГГ)</label>
+        <label className="form-label">Дата</label>
 
         <input
           className="form-input"
-          type="text"
+          type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
         />
@@ -69,7 +67,8 @@ function TrainingForm({ onAddTraining }) {
 
         <input
           className="form-input"
-          type="text"
+          type="number"
+          step="0.1"
           value={distance}
           onChange={(e) => setDistance(e.target.value)}
         />
